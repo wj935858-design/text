@@ -1,0 +1,12 @@
+{
+  "name": "text-commonality-analyst",
+  "version": "1.0.0",
+  "private": true,
+  "description": "A lightweight web app for text commonality analysis, rewriting, and content creation.",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}

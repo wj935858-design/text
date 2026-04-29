@@ -1,0 +1,812 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>文案共性分析与创作助手</title>
+  <style>
+    :root {
+      --bg: #f4eee6;
+      --panel: rgba(255, 250, 244, 0.92);
+      --panel-strong: #fffaf5;
+      --text: #1f2933;
+      --muted: #5c6773;
+      --line: rgba(102, 79, 58, 0.16);
+      --brand: #b6542f;
+      --brand-deep: #83361a;
+      --accent: #e3b36d;
+      --soft: rgba(182, 84, 47, 0.08);
+      --shadow: 0 24px 60px rgba(95, 63, 39, 0.12);
+      --ok: #2f855a;
+      --warn: #b7791f;
+      --error: #c53030;
+      --radius-xl: 26px;
+      --radius-lg: 18px;
+      --radius-md: 12px;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      color: var(--text);
+      font-family: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+      background:
+        radial-gradient(circle at top left, rgba(252, 226, 191, 0.92), transparent 28%),
+        radial-gradient(circle at right 12% top 18%, rgba(182, 84, 47, 0.15), transparent 20%),
+        linear-gradient(145deg, #faf4ec 0%, #f2e9de 48%, #efe7e0 100%);
+      min-height: 100vh;
+    }
+
+    .shell {
+      width: min(1220px, calc(100vw - 28px));
+      margin: 20px auto 36px;
+    }
+
+    .hero {
+      overflow: hidden;
+      position: relative;
+      border-radius: var(--radius-xl);
+      padding: 34px;
+      color: #fff8f2;
+      background:
+        linear-gradient(135deg, rgba(82, 31, 17, 0.95), rgba(182, 84, 47, 0.88)),
+        linear-gradient(135deg, #6e2914, #be6039);
+      box-shadow: var(--shadow);
+    }
+
+    .hero::after {
+      content: "";
+      position: absolute;
+      inset: auto -50px -64px auto;
+      width: 280px;
+      height: 280px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(255, 232, 208, 0.22), transparent 62%);
+    }
+
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 7px 13px;
+      border-radius: 999px;
+      background: rgba(255, 247, 238, 0.12);
+      border: 1px solid rgba(255, 247, 238, 0.18);
+      font-size: 13px;
+      letter-spacing: 0.04em;
+    }
+
+    h1 {
+      margin: 16px 0 10px;
+      font-size: clamp(32px, 5vw, 56px);
+      line-height: 1.04;
+    }
+
+    .hero p {
+      max-width: 780px;
+      margin: 0;
+      font-size: 16px;
+      line-height: 1.8;
+      color: rgba(255, 247, 238, 0.92);
+    }
+
+    .hero-stats {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 14px;
+      margin-top: 28px;
+    }
+
+    .hero-stat {
+      padding: 18px;
+      border-radius: var(--radius-lg);
+      background: rgba(255, 247, 238, 0.1);
+      border: 1px solid rgba(255, 247, 238, 0.12);
+      backdrop-filter: blur(8px);
+    }
+
+    .hero-stat strong {
+      display: block;
+      margin-bottom: 6px;
+      font-size: 18px;
+    }
+
+    .section {
+      margin-top: 22px;
+      background: var(--panel);
+      border: 1px solid rgba(255, 255, 255, 0.68);
+      border-radius: var(--radius-xl);
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(14px);
+    }
+
+    .section-inner {
+      padding: 24px;
+    }
+
+    .section-head {
+      display: flex;
+      align-items: end;
+      justify-content: space-between;
+      gap: 18px;
+      margin-bottom: 14px;
+    }
+
+    .section-head h2,
+    .section-head h3 {
+      margin: 0;
+      font-size: 24px;
+    }
+
+    .section-head span {
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    .helper {
+      margin: 0 0 18px;
+      color: var(--muted);
+      line-height: 1.75;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1.1fr 0.9fr;
+      gap: 20px;
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .text-grid {
+      display: grid;
+      gap: 14px;
+    }
+
+    .card {
+      padding: 16px;
+      border-radius: var(--radius-lg);
+      background: var(--panel-strong);
+      border: 1px solid var(--line);
+    }
+
+    .card-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      margin-bottom: 10px;
+    }
+
+    .label {
+      display: block;
+      margin: 0 0 8px;
+      font-size: 14px;
+      font-weight: 700;
+      color: #48515d;
+    }
+
+    .tip {
+      display: block;
+      margin-top: 6px;
+      font-size: 12px;
+      color: var(--muted);
+      line-height: 1.65;
+    }
+
+    textarea,
+    input,
+    select {
+      width: 100%;
+      border: 1px solid rgba(120, 96, 76, 0.18);
+      border-radius: var(--radius-md);
+      background: #fffdf9;
+      color: var(--text);
+      padding: 13px 14px;
+      font-size: 15px;
+      line-height: 1.6;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    textarea {
+      min-height: 150px;
+      resize: vertical;
+    }
+
+    textarea:focus,
+    input:focus,
+    select:focus {
+      outline: none;
+      border-color: rgba(182, 84, 47, 0.55);
+      box-shadow: 0 0 0 4px rgba(182, 84, 47, 0.12);
+    }
+
+    .compact {
+      min-height: 110px;
+    }
+
+    .toolbar,
+    .actions,
+    .meta-grid,
+    .upload-grid {
+      display: grid;
+      gap: 12px;
+    }
+
+    .toolbar {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      margin-top: 16px;
+    }
+
+    .actions {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      margin-top: 18px;
+    }
+
+    .meta-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .upload-grid {
+      grid-template-columns: 1fr auto;
+      align-items: end;
+    }
+
+    button {
+      border: 0;
+      border-radius: 999px;
+      padding: 13px 18px;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.18s ease, box-shadow 0.18s ease, opacity 0.18s ease;
+    }
+
+    button:hover {
+      transform: translateY(-1px);
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--brand), var(--brand-deep));
+      color: #fffaf4;
+      box-shadow: 0 14px 24px rgba(131, 54, 26, 0.22);
+    }
+
+    .btn-secondary {
+      background: #fff5ea;
+      color: var(--brand-deep);
+      border: 1px solid rgba(182, 84, 47, 0.18);
+    }
+
+    .btn-ghost {
+      background: transparent;
+      color: var(--muted);
+      border: 1px dashed rgba(92, 103, 115, 0.26);
+    }
+
+    .chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 18px;
+    }
+
+    .chip {
+      padding: 8px 12px;
+      border-radius: 999px;
+      background: rgba(227, 179, 109, 0.2);
+      color: var(--brand-deep);
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    .result-panel {
+      min-height: 100%;
+      background: linear-gradient(180deg, rgba(255, 250, 243, 0.96), rgba(252, 245, 235, 0.94));
+    }
+
+    .result-card {
+      margin-top: 16px;
+      padding: 18px;
+      border-radius: var(--radius-lg);
+      background: #fffaf4;
+      border: 1px solid rgba(133, 103, 81, 0.14);
+    }
+
+    .result-card h4 {
+      margin: 0 0 10px;
+      font-size: 16px;
+      color: var(--brand-deep);
+    }
+
+    .result-card p,
+    .result-card li {
+      color: #3a4553;
+      line-height: 1.8;
+    }
+
+    .result-card ul {
+      margin: 0;
+      padding-left: 20px;
+    }
+
+    .empty {
+      display: grid;
+      place-items: center;
+      min-height: 360px;
+      border-radius: calc(var(--radius-xl) - 4px);
+      border: 1px dashed rgba(92, 103, 115, 0.24);
+      padding: 24px;
+      text-align: center;
+      color: var(--muted);
+      background: linear-gradient(180deg, rgba(255, 252, 248, 0.9), rgba(248, 240, 232, 0.72));
+    }
+
+    .empty strong {
+      display: block;
+      margin-bottom: 10px;
+      font-size: 20px;
+      color: var(--brand-deep);
+    }
+
+    .status {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 7px 11px;
+      border-radius: 999px;
+      background: rgba(95, 107, 122, 0.08);
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .status::before {
+      content: "";
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: currentColor;
+    }
+
+    .status-ok {
+      color: var(--ok);
+      background: rgba(47, 133, 90, 0.1);
+    }
+
+    .status-warn {
+      color: var(--warn);
+      background: rgba(183, 121, 31, 0.12);
+    }
+
+    .status-error {
+      color: var(--error);
+      background: rgba(197, 48, 48, 0.1);
+    }
+
+    .file-picker {
+      display: block;
+      width: 100%;
+      padding: 12px 14px;
+      border-radius: var(--radius-md);
+      border: 1px dashed rgba(182, 84, 47, 0.35);
+      background: rgba(255, 248, 238, 0.88);
+    }
+
+    .file-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      margin-top: 10px;
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .mono {
+      white-space: pre-wrap;
+      min-height: 240px;
+    }
+
+    .footer-note {
+      margin-top: 14px;
+      font-size: 13px;
+      color: var(--muted);
+      line-height: 1.7;
+    }
+
+    .config-grid {
+      display: grid;
+      grid-template-columns: 1.1fr 0.9fr;
+      gap: 20px;
+    }
+
+    .notice {
+      margin-top: 12px;
+      padding: 14px 16px;
+      border-radius: var(--radius-md);
+      background: rgba(182, 84, 47, 0.08);
+      border: 1px solid rgba(182, 84, 47, 0.14);
+      color: #66432d;
+      line-height: 1.75;
+      font-size: 14px;
+    }
+
+    .badge-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 14px;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 12px;
+      border-radius: 999px;
+      background: rgba(255, 248, 238, 0.95);
+      border: 1px solid rgba(182, 84, 47, 0.16);
+      color: var(--brand-deep);
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    .switch-line {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      padding: 12px 14px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--line);
+      background: rgba(255, 252, 248, 0.88);
+      margin-top: 14px;
+    }
+
+    .switch-line input[type="checkbox"] {
+      width: auto;
+      transform: scale(1.15);
+      accent-color: var(--brand);
+    }
+
+    @media (max-width: 1000px) {
+      .hero-stats,
+      .config-grid,
+      .grid-2,
+      .grid-3,
+      .actions,
+      .toolbar,
+      .meta-grid,
+      .upload-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .hero {
+        padding: 28px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="shell">
+    <section class="hero">
+      <div class="eyebrow">文案共性分析与创作助手</div>
+      <h1>既能分析共性，也能改写和创作</h1>
+      <p>
+        这个项目适合把多份文本里的共同主题、常用表达、语气倾向和结构模式提炼出来，再用于改写现有内容，或者按一个明确方向直接生成新文案。
+      </p>
+      <div class="hero-stats">
+        <div class="hero-stat">
+          <strong>共性分析</strong>
+          读取多份材料，提炼共享主题、重复表达和结构特征。
+        </div>
+        <div class="hero-stat">
+          <strong>内容改写</strong>
+          结合分析结果，把现有文本改得更统一、更清晰、更贴目标。
+        </div>
+        <div class="hero-stat">
+          <strong>方向创作</strong>
+          只给主题、受众、平台和目标，也能快速生成首稿。
+        </div>
+        <div class="hero-stat">
+          <strong>提示词生成</strong>
+          自动整理成可复制给 AI 的提示词，方便交给别人继续用。
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-inner">
+        <div class="section-head">
+          <div>
+            <h2>模型工作台</h2>
+            <span>给别人使用时，建议用这套真实 AI 模式；没配接口时也能切回本地快速模式</span>
+          </div>
+        </div>
+        <p class="helper">
+          这个网页现在支持直接调用大模型。你只需要在启动服务时配置 `OPENAI_API_KEY`，页面就能把分析、改写和创作都交给后端智能体处理。
+        </p>
+
+        <div class="config-grid">
+          <div class="card">
+            <div class="meta-grid">
+              <div>
+                <label class="label" for="modelName">模型名称</label>
+                <input id="modelName" type="text" value="gpt-4.1-mini" placeholder="例如：gpt-4.1-mini" />
+              </div>
+              <div>
+                <label class="label" for="platformPreset">默认平台风格</label>
+                <select id="platformPreset">
+                  <option value="">通用版</option>
+                  <option value="公众号">公众号</option>
+                  <option value="小红书">小红书</option>
+                  <option value="朋友圈">朋友圈</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="switch-line">
+              <div>
+                <strong>优先使用真实 AI 结果</strong>
+                <div class="tip">开启后，分析 / 改写 / 创作会直接调用后端智能体。</div>
+              </div>
+              <input id="useAiToggle" type="checkbox" checked />
+            </div>
+
+            <div class="actions">
+              <button id="checkApiBtn" class="btn-primary" type="button">检查服务状态</button>
+              <button id="copyDeployPromptBtn" class="btn-secondary" type="button">复制部署说明</button>
+              <button id="fillWechatPresetBtn" class="btn-ghost" type="button">切到公众号风格</button>
+            </div>
+          </div>
+
+          <div class="card">
+            <h3 style="margin:0 0 10px;">当前连接状态</h3>
+            <div class="file-meta" style="margin-top:0;">
+              <span id="apiStatus" class="status">等待检查</span>
+              <span id="apiModeLabel">当前模式：真实 AI</span>
+            </div>
+            <div id="apiStatusText" class="notice">
+              建议用 `node server.js` 启动页面，并在启动前配置 `OPENAI_API_KEY`。如果你只是双击打开这个 HTML，页面仍能做本地快速分析和草稿生成，但不会调用真实模型。
+            </div>
+            <div class="badge-row">
+              <span class="badge">支持多文本分析</span>
+              <span class="badge">支持一键改写</span>
+              <span class="badge">支持方向创作</span>
+              <span class="badge">适合后续部署</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-inner">
+        <div class="section-head">
+          <div>
+            <h2>一、共性分析</h2>
+            <span>至少准备 2 份材料，支持上传文件或直接粘贴文本</span>
+          </div>
+        </div>
+        <p class="helper">
+          这一部分适合访谈、评论、纪要、文章、脚本、政策文本等多份内容的共性提炼。分析结果会自动同步到后面的改写和提示词模块。
+        </p>
+
+        <div class="grid-2">
+          <div>
+            <div id="textInputs" class="text-grid"></div>
+            <div class="toolbar">
+              <button id="addTextBtn" class="btn-secondary" type="button">新增一份分析材料</button>
+              <button id="loadDemoBtn" class="btn-ghost" type="button">载入演示内容</button>
+            </div>
+            <div class="actions">
+              <button id="analyzeBtn" class="btn-primary" type="button">开始分析</button>
+              <button id="copyAnalysisBtn" class="btn-secondary" type="button">复制分析摘要</button>
+              <button id="clearAnalysisBtn" class="btn-ghost" type="button">清空分析区</button>
+            </div>
+            <div class="chips">
+              <span class="chip">共享主题</span>
+              <span class="chip">重复短语</span>
+              <span class="chip">共同语气</span>
+              <span class="chip">结构模式</span>
+            </div>
+          </div>
+
+          <div class="result-panel card" id="analysisResult">
+            <div class="empty">
+              <div>
+                <strong>还没有分析结果</strong>
+                先准备至少两份材料，再点击“开始分析”。
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-inner">
+        <div class="section-head">
+          <div>
+            <h2>二、基于共性改写</h2>
+            <span>给一段现有内容，结合分析结果生成更统一的新版本</span>
+          </div>
+        </div>
+        <p class="helper">
+          适合“我已经有原文，但想改得更像这一批参考文本”的场景。也支持只上传待改写文本，不做分析，直接按目标和语气改写。
+        </p>
+
+        <div class="grid-2">
+          <div class="card">
+            <label class="label" for="rewriteFile">待改写文件</label>
+            <div class="upload-grid">
+              <input id="rewriteFile" class="file-picker" type="file" accept=".pdf,.doc,.docx,.txt,.md,.markdown" />
+              <button id="clearRewriteFileBtn" class="btn-ghost" type="button">清空文件</button>
+            </div>
+            <div class="file-meta">
+              <span id="rewriteFileName">未选择文件</span>
+              <span id="rewriteFileStatus" class="status">等待上传</span>
+            </div>
+
+            <label class="label" for="sourceText" style="margin-top: 14px;">待改写内容</label>
+            <textarea id="sourceText" placeholder="上传文件后会自动填充。你也可以直接在这里粘贴原文。"></textarea>
+
+            <label class="label" for="commonalitySummary" style="margin-top: 14px;">共性依据</label>
+            <textarea id="commonalitySummary" class="compact" placeholder="分析完成后会自动填充。你也可以手动调整。"></textarea>
+
+            <div class="meta-grid" style="margin-top: 14px;">
+              <div>
+                <label class="label" for="rewriteGoal">改写目标</label>
+                <input id="rewriteGoal" type="text" placeholder="例如：更专业、更像用户反馈总结、更适合销售介绍" />
+              </div>
+              <div>
+                <label class="label" for="targetTone">目标语气</label>
+                <input id="targetTone" type="text" placeholder="例如：理性、亲和、利落、可信、带行动感" />
+              </div>
+            </div>
+
+            <div class="actions">
+              <button id="rewriteBtn" class="btn-primary" type="button">生成改写版本</button>
+              <button id="fillAnalysisBtn" class="btn-secondary" type="button">填入最新分析</button>
+              <button id="copyRewriteBtn" class="btn-ghost" type="button">复制改写结果</button>
+            </div>
+          </div>
+
+          <div class="card">
+            <h3 style="margin:0 0 10px;">改写结果</h3>
+            <div id="rewriteResult" class="mono">
+改写结果会显示在这里。
+
+你可以先做共性分析，再上传待改写内容；
+也可以直接提供一段原文和改写目标，单独使用这个模块。
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-inner">
+        <div class="section-head">
+          <div>
+            <h2>三、按方向直接创作</h2>
+            <span>没有原文也没关系，只给方向、受众、平台和目标就能出首稿</span>
+          </div>
+        </div>
+        <p class="helper">
+          适合“我要写一篇什么内容，但现在还没有初稿”的场景。这里会先给你一个可用的首版文案，同时也能生成更完整的 AI 提示词。
+        </p>
+
+        <div class="grid-2">
+          <div class="card">
+            <div class="meta-grid">
+              <div>
+                <label class="label" for="createTopic">主题 / 方向</label>
+                <input id="createTopic" type="text" placeholder="例如：儿童积木、小红书种草、母婴收纳、企业服务介绍" />
+              </div>
+              <div>
+                <label class="label" for="createAudience">目标受众</label>
+                <input id="createAudience" type="text" placeholder="例如：3-6 岁孩子家长、新手运营、采购负责人" />
+              </div>
+            </div>
+
+            <div class="meta-grid" style="margin-top: 14px;">
+              <div>
+                <label class="label" for="createGoal">内容目标</label>
+                <input id="createGoal" type="text" placeholder="例如：种草、转化、说明价值、建立信任、促发咨询" />
+              </div>
+              <div>
+                <label class="label" for="createPlatform">平台 / 形式</label>
+                <input id="createPlatform" type="text" placeholder="例如：小红书、公众号、短视频口播、朋友圈、官网介绍" />
+              </div>
+            </div>
+
+            <div class="meta-grid" style="margin-top: 14px;">
+              <div>
+                <label class="label" for="createTone">语气风格</label>
+                <input id="createTone" type="text" placeholder="例如：真实、亲切、专业、轻松、带经验感" />
+              </div>
+              <div>
+                <label class="label" for="createLength">篇幅要求</label>
+                <input id="createLength" type="text" placeholder="例如：100 字以内、3 段、口播 60 秒" />
+              </div>
+            </div>
+
+            <label class="label" for="createPoints" style="margin-top: 14px;">必须覆盖的要点</label>
+            <textarea id="createPoints" class="compact" placeholder="例如：安全材质、开发专注力、收纳方便、亲子陪伴感"></textarea>
+
+            <label class="label" for="createNotes" style="margin-top: 14px;">补充要求</label>
+            <textarea id="createNotes" class="compact" placeholder="例如：不要太像广告；开头要抓人；结尾要有行动引导；避免夸张表述"></textarea>
+
+            <div class="actions">
+              <button id="createBtn" class="btn-primary" type="button">生成创作首稿</button>
+              <button id="loadCreateDemoBtn" class="btn-secondary" type="button">载入创作示例</button>
+              <button id="copyCreateBtn" class="btn-ghost" type="button">复制创作结果</button>
+            </div>
+          </div>
+
+          <div class="card">
+            <h3 style="margin:0 0 10px;">创作结果</h3>
+            <div id="createResult" class="mono">
+创作结果会显示在这里。
+
+你只需要给一个方向，页面就会先生成一版结构清楚的首稿，
+也可以继续把结果带去提示词工坊，生成更强的 AI 任务描述。
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-inner">
+        <div class="section-head">
+          <div>
+            <h2>四、提示词工坊</h2>
+            <span>把当前输入自动整理成可直接交给 AI 的提示词</span>
+          </div>
+        </div>
+        <p class="helper">
+          这一块适合转交给其他人继续使用。你可以选择生成分析提示词、改写提示词或方向创作提示词，复制后直接发给任意大模型。
+        </p>
+
+        <div class="grid-3">
+          <div class="card">
+            <label class="label" for="promptMode">提示词类型</label>
+            <select id="promptMode">
+              <option value="analysis">共性分析</option>
+              <option value="rewrite">共性改写</option>
+              <option value="create">方向创作</option>
+            </select>
+            <span class="tip">会自动读取当前页面里已经填写的内容。</span>
+            <div class="actions">
+              <button id="buildPromptBtn" class="btn-primary" type="button">生成提示词</button>
+              <button id="copyPromptBtn" class="btn-secondary" type="button">复制提示词</button>
+              <button id="clearPromptBtn" class="btn-ghost" type="button">清空提示词</button>
+            </div>
+          </div>
+
+          <div class="card" style="grid-column: span 2;">
+            <h3 style="margin:0 0 10px;">提示词结果</h3>
+            <div id="promptResult" class="mono">提示词会显示在这里。</div>
+          </div>
+        </div>
+
+        <div id="libraryNotice" class="footer-note">
+          文件解析说明：`TXT / MD` 可直接读取；`PDF / DOCX` 依赖浏览器在线加载解析组件；旧版 `DOC` 建议先转换成 `DOCX` 或 `PDF`。
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+  <script src="https://unpkg.com/mammoth@1.8.0/mammoth.browser.min.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
